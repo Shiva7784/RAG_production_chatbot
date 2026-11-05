@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  rag_chatbot:
+    build: .
+    env_file: .env
+    ports:
+      - "8000:8000"   # FastAPI
+      - "8501:8501"   # Streamlit
+    volumes:
+      - ./data:/app/data              # mount your documents
+      - ./chroma_db:/app/chroma_db    # persist vector store
+      - ./eval_log.jsonl:/app/eval_log.jsonl
+    restart: unless-stopped
+
+  # ── First-time ingestion (run once, then remove) ──────────────────
+  ingest:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./chroma_db:/app/chroma_db
+    command: ["--data"]
+    profiles: ["ingest"]   # only runs with: docker compose --profile ingest up ingest
